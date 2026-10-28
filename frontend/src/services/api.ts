@@ -2,6 +2,7 @@ import type { ApiResponse } from "../types/api";
 import type { Device } from "../types/device";
 import type { Part } from "../types/part";
 import type { Repair } from "../types/repair";
+import type { RepairLog } from "../types/repairLog";
 
 const API_BASE = '/api';
 
@@ -90,6 +91,44 @@ export async function deleteRepair(id: number): Promise<void> {
         method: 'DELETE',
     });
     await handleResponse<null>(res);
+}
+
+// ==========================
+// REPAIR LOGS API
+// ==========================
+export async function getRepairLogs(repairId: number): Promise<RepairLog[]> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/logs`);
+    return handleResponse<RepairLog[]>(res);
+}
+
+export async function getRepairLog(repairId: number, id: number): Promise<RepairLog> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/logs/${id}`);
+    return handleResponse<RepairLog>(res);
+}
+
+export async function createRepairLog(repairId: number, data: Omit<RepairLog, 'id' | 'repair_id' | 'created_at'>): Promise<RepairLog> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/logs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairLog>(res);
+}
+
+export async function updateRepairLog(repairId: number, id: number, data: Partial<Pick<RepairLog, 'content'>>): Promise<RepairLog> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/logs/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairLog>(res);
+}
+
+export async function deleteRepairLog(repairId: number, id: number): Promise<void> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/logs/${id}`, {
+        method: 'DELETE',
+    });
+    await handleResponse<RepairLog>(res);
 }
 
 // ==========================
