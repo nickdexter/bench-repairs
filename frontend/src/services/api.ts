@@ -3,6 +3,8 @@ import type { Device } from "../types/device";
 import type { Part } from "../types/part";
 import type { Repair } from "../types/repair";
 import type { RepairLog } from "../types/repairLog";
+import type { RepairIssue } from "../types/repairIssue";
+import type { RepairPart } from "../types/repairPart";
 
 const API_BASE = '/api';
 
@@ -129,6 +131,78 @@ export async function deleteRepairLog(repairId: number, id: number): Promise<voi
         method: 'DELETE',
     });
     await handleResponse<RepairLog>(res);
+}
+
+// ==========================
+// REPAIR ISSUES API
+// ==========================
+export async function getRepairIssues(repairId: number): Promise<RepairIssue[]> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/issues`);
+    return handleResponse<RepairIssue[]>(res);
+}
+
+export async function getRepairIssue(repairId: number, id: number): Promise<RepairIssue> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/issues/${id}`);
+    return handleResponse<RepairIssue>(res);
+}
+
+export async function createRepairIssue(repairId: number, data: Omit<RepairIssue, 'id' | 'repair_id'>): Promise<RepairIssue> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/issues`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairIssue>(res);
+}
+
+export async function updateRepairIssue(repairId: number, id: number, data: Partial<Pick<RepairIssue, 'description' | 'is_resolved'>>): Promise<RepairIssue> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/issues/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairIssue>(res);
+}
+
+export async function deleteRepairIssue(repairId: number, id: number): Promise<void> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/issues/${id}`, { method: 'DELETE' });
+    await handleResponse<RepairIssue>(res);
+}
+
+// ==========================
+// REPAIR PARTS API
+// ==========================
+export async function getRepairParts(repairId: number): Promise<RepairPart[]> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/parts`);
+    return handleResponse<RepairPart[]>(res);
+}
+
+export async function getRepairPart(repairId: number, id: number): Promise<RepairPart> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/parts/${id}`);
+    return handleResponse<RepairPart>(res);
+}
+
+export async function createRepairPart(repairId: number, data: { partId: number; quantity_used: number }): Promise<RepairPart> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/parts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairPart>(res);
+}
+
+export async function updateRepairPart(repairId: number, id: number, data: { quantity_used: number }): Promise<RepairPart> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/parts/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    return handleResponse<RepairPart>(res);
+}
+
+export async function deleteRepairPart(repairId: number, id: number): Promise<void> {
+    const res = await fetch(`${API_BASE}/repairs/${repairId}/parts/${id}`, { method: 'DELETE' });
+    await handleResponse<RepairPart>(res);
 }
 
 // ==========================
