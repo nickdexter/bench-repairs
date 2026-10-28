@@ -27,7 +27,7 @@ export default function AppLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(false)
 
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="app-shell flex h-screen flex-col overflow-hidden">
             {/* Mobile Sidebar Drawer */}
             <Transition show={sidebarOpen} as={Fragment}>
                 <Dialog as="div" className="relative z-50 lg:hidden" onClose={setSidebarOpen}>
@@ -148,7 +148,7 @@ export default function AppLayout() {
             </div>
 
             {/* Main Content Area where child routes render */}
-            <main className="flex min-h-0 flex-1 flex-col py-10 lg:pl-72">
+            <main className="app-main flex min-h-0 flex-1 flex-col overflow-y-auto py-10 lg:pl-72">
                 <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
                     <Outlet />
                 </div>

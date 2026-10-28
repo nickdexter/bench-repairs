@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@media (max-height: 900px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .app-main {
+    overflow: visible;
+  }
+
+  .repair-detail {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .repair-detail-grid {
+    height: auto;
+    min-height: 40rem;
+    overflow: visible;
+    grid-template-rows: auto auto minmax(28rem, 1fr);
+  }
+}
