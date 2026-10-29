@@ -70,7 +70,7 @@ export async function getRepairById(id: number): Promise<Repair> {
     return handleResponse<Repair>(res);
 }
 
-export async function createRepair(data: Omit<Repair, 'id' | 'created_at'>): Promise<Repair> {
+export async function createRepair(data: Omit<Repair, 'id' | 'created_at' | 'device'>): Promise<Repair> {
     const res = await fetch(`${API_BASE}/repairs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

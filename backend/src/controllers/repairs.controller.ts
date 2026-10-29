@@ -86,12 +86,33 @@ export const updateRepair = async (req: Request<{ id: string }>, res: Response):
 export const deleteRepair = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     const repairId = parseIdParam(req.params.id);
 
-    const query = `
-        DELETE FROM repairs
-        WHERE id = $1
-        RETURNING *;
-        `;
-    const deletedRepair = await db.oneOrNone(query, [repairId]);
+    const deletedRepair = await db.tx(async (transaction) => {
+        const repair = await transaction.oneOrNone(
+            'SELECT * FROM repairs WHERE id = $1 FOR UPDATE',
+            [repairId],
+        );
+        if (!repair) {
+            return null;
+        }
+
+        await transaction.none(
+            `UPDATE parts
+             SET quantity = parts.quantity + usage.quantity_used
+             FROM (
+                 SELECT part_id, SUM(quantity_used) AS quantity_used
+                 FROM repair_parts
+                 WHERE repair_id = $1
+                 GROUP BY part_id
+             ) AS usage
+             WHERE parts.id = usage.part_id`,
+            [repairId],
+        );
+
+        return transaction.one(
+            'DELETE FROM repairs WHERE id = $1 RETURNING *',
+            [repairId],
+        );
+    });
 
     if (!deletedRepair) {
         throw new AppError('Repair not found', 404, 'NOT_FOUND');
