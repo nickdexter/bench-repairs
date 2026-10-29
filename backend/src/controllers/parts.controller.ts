@@ -83,6 +83,14 @@ export const updatePartStock = async (req: Request<{ id: string }>, res: Respons
 export const deletePart = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
     const partId = parseIdParam(req.params.id);
 
+    const usage = await db.one<{ count: string }>(
+        'SELECT COUNT(*)::text AS count FROM repair_parts WHERE part_id = $1',
+        [partId],
+    );
+    if (Number(usage.count) > 0) {
+        throw new AppError('Part cannot be deleted because it is used in a repair', 409, 'PART_IN_USE');
+    }
+
     const query = 'DELETE FROM parts WHERE id = $1 RETURNING *';
     const deletedPart = await db.oneOrNone(query, [partId]);
 
