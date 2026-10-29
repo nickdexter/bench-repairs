@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const createRepairSchema = z.object({
     device_id: z.number().int().positive('Device ID must be a positive integer'),
-    description: z.string().trim().optional(),
+    description: z.string().trim().nullable().optional(),
     status: z.enum(['queue', 'in_progress', 'completed']).default('queue'),
 });
 
