@@ -3,7 +3,6 @@ import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/re
 import { NavLink, Outlet } from 'react-router'
 import {
     Bars3Icon,
-    HomeIcon,
     XMarkIcon,
     WrenchScrewdriverIcon,
     WrenchIcon,
@@ -17,7 +16,6 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-    { name: 'Dashboard', to: '/', icon: HomeIcon },
     { name: 'Repairs', to: '/repairs', icon: WrenchIcon },
     { name: 'Devices', to: '/devices', icon: CpuChipIcon },
     { name: 'Parts', to: '/parts', icon: WrenchScrewdriverIcon },
