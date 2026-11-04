@@ -2,12 +2,14 @@ import { db } from '../config/db.js';
 
 const createTables = async () => {
     const queryText = `
+    SET TIME ZONE 'Australia/Hobart';
+
     CREATE TABLE IF NOT EXISTS parts (
         id SERIAL PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
         quantity INTEGER NOT NULL DEFAULT 0,
         cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TYPE device_status AS ENUM ('acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold');
@@ -21,7 +23,7 @@ const createTables = async () => {
         status device_status NOT NULL DEFAULT 'acquired',
         purchase_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
         sold_price DECIMAL(10, 2),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TABLE IF NOT EXISTS repairs (
@@ -29,7 +31,7 @@ const createTables = async () => {
         device_id INTEGER NOT NULL UNIQUE REFERENCES devices(id) ON DELETE CASCADE,
         description TEXT,
         status repair_status NOT NULL DEFAULT 'queue',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
     CREATE TABLE IF NOT EXISTS repair_issues (
@@ -50,7 +52,7 @@ const createTables = async () => {
         id SERIAL PRIMARY KEY,
         repair_id INTEGER REFERENCES repairs(id) ON DELETE CASCADE,
         content TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `;
 

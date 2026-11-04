@@ -1,6 +1,9 @@
 export function timeAgo(timestamp: string | Date): string {
     const now = new Date();
-    const past = new Date(timestamp);
+    const timestampValue = typeof timestamp === 'string' && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(timestamp)
+        ? `${timestamp.replace(' ', 'T')}Z`
+        : timestamp;
+    const past = new Date(timestampValue);
     const elapsed = now.getTime() - past.getTime();
 
     const msPerMinute = 60 * 1000;

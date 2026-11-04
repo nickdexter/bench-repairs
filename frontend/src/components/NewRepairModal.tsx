@@ -25,7 +25,7 @@ export default function NewRepairModal({ isOpen, devices, onClose, onSuccess }: 
         }
     }, [isOpen, devices]);
 
-    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!deviceId) return;
 

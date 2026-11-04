@@ -4,8 +4,10 @@ export const createDeviceSchema = z.object({
     name: z.string().min(1, 'Name is required').trim(),
     category: z.string().min(1, 'Category is required').trim(),
 
-    // Allow empty strings from inputs to become undefined or null safely
-    serial_number: z.string().trim().optional().nullable().transform(val => val === '' ? null : val),
+    serial_number: z.preprocess(
+        (value) => value === '' ? null : value,
+        z.string().trim().nullable().optional(),
+    ),
 
     status: z.enum(['acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold']).default('acquired'),
 
@@ -20,7 +22,10 @@ export const createDeviceSchema = z.object({
 export const updateDeviceSchema = z.object({
     name: z.string().min(1, 'Name is required').trim().optional(),
     category: z.string().min(1, 'Category is required').trim().optional(),
-    serial_number: z.string().trim().optional().nullable().transform(val => val === '' ? null : val),
+    serial_number: z.preprocess(
+        (value) => value === '' ? null : value,
+        z.string().trim().nullable().optional(),
+    ),
     status: z.enum(['acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold']).optional(),
     purchase_price: z.coerce.number().min(0, 'Price cannot be negative').optional(),
     sold_price: z.coerce.number().min(0).nullable().optional(),
