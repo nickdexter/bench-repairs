@@ -30,17 +30,19 @@ export default function Repairs() {
     return (
         <div>
             <h1 className="text-xl font-bold">Repairs</h1>
-            <RepairsTable
-                repairs={repairs}
-                onAddClick={() => setIsModalOpen(true)}
-                onDeleted={(id) => setRepairs((current) => current.filter((repair) => repair.id !== id))}
-            />
-            <NewRepairModal
-                isOpen={isModalOpen}
-                devices={devices.filter((device) => !repairs.some((repair) => repair.device_id === device.id))}
-                onClose={() => setIsModalOpen(false)}
-                onSuccess={fetchData}
-            />
+            <div className="py-6">
+                <RepairsTable
+                    repairs={repairs}
+                    onAddClick={() => setIsModalOpen(true)}
+                    onDeleted={(id) => setRepairs((current) => current.filter((repair) => repair.id !== id))}
+                />
+                <NewRepairModal
+                    isOpen={isModalOpen}
+                    devices={devices.filter((device) => !repairs.some((repair) => repair.device_id === device.id))}
+                    onClose={() => setIsModalOpen(false)}
+                    onSuccess={fetchData}
+                />
+            </div>
         </div>
     );
 }

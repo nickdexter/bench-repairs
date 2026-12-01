@@ -35,13 +35,8 @@ export default function PartsTable(props: PartsTableProps) {
 
     return (
         <div className="px-4 sm:px-6 lg:px-8">
-            <div className="sm:flex sm:items-center">
-                <div className="sm:flex-auto">
-                    <p className="mt-2 text-sm text-gray-700">
-                        A list of all parts.
-                    </p>
-                </div>
-                <div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+            <div className="flex justify-end">
+                <div className="mt-4 sm:mt-0 sm:flex-none">
                     <button
                         type="button"
                         onClick={props.onAddClick}
