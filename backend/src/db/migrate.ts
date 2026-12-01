@@ -12,8 +12,17 @@ const createTables = async () => {
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
-    CREATE TYPE device_status AS ENUM ('acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold');
-    CREATE TYPE repair_status AS ENUM ('queue', 'in_progress', 'waiting_for_parts', 'completed');
+    DO $$ BEGIN
+        CREATE TYPE device_status AS ENUM ('acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold');
+    EXCEPTION
+        WHEN duplicate_object THEN NULL;
+    END $$;
+
+    DO $$ BEGIN
+        CREATE TYPE repair_status AS ENUM ('queue', 'in_progress', 'waiting_for_parts', 'completed');
+    EXCEPTION
+        WHEN duplicate_object THEN NULL;
+    END $$;
     
     CREATE TABLE IF NOT EXISTS devices (
         id SERIAL PRIMARY KEY,
@@ -23,8 +32,11 @@ const createTables = async () => {
         status device_status NOT NULL DEFAULT 'acquired',
         purchase_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
         sold_price DECIMAL(10, 2),
+        image_url TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
+    ALTER TABLE devices ADD COLUMN IF NOT EXISTS image_url TEXT;
 
     CREATE TABLE IF NOT EXISTS repairs (
         id SERIAL PRIMARY KEY,

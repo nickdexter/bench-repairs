@@ -8,5 +8,6 @@ export interface Device {
     status: DeviceStatus;
     purchase_price: string | number; // PostgreSQL decimals come across as strings via pg-promise
     sold_price: string | number | null;
+    image_url: string | null;
     created_at: string;
 }

@@ -5,7 +5,6 @@ import { Link } from 'react-router'
 import { deleteRepair } from '../services/api'
 import { useToast } from '../context/ToastContext'
 import DeleteConfirmationModal from './DeleteConfirmationModal'
-import reactLogo from '../assets/react.svg'
 import { formatDatabaseString } from '../utils/formatDatabaseString'
 
 interface RepairsTableProps {
@@ -83,7 +82,9 @@ export default function RepairsTable(props: RepairsTableProps) {
                                         <td className="whitespace-nowrap py-5 pl-4 pr-3 text-sm sm:pl-0">
                                             <div className="flex items-center">
                                                 <div className="h-11 w-11 flex-shrink-0">
-                                                    <img className="h-11 w-11" src={reactLogo} alt="" />
+                                                    {repair.device.image_url
+                                                        ? <img className="h-11 w-11 rounded-md object-cover" src={repair.device.image_url} alt={repair.device.name} />
+                                                        : <div className="h-11 w-11 rounded-md bg-gray-100" aria-label="No device image" />}
                                                 </div>
                                                 <div className="ml-4">
                                                     <div className="font-medium text-gray-900">{repair.device.name}</div>

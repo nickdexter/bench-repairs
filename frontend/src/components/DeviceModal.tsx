@@ -25,6 +25,19 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
     const [status, setStatus] = useState<DeviceStatus>('acquired');
     const [purchasePrice, setPurchasePrice] = useState('');
     const [soldPrice, setSoldPrice] = useState('');
+    const [image, setImage] = useState<File | null>(null);
+    const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!image) {
+            setImagePreviewUrl(null);
+            return;
+        }
+
+        const previewUrl = URL.createObjectURL(image);
+        setImagePreviewUrl(previewUrl);
+        return () => URL.revokeObjectURL(previewUrl);
+    }, [image]);
 
     // Whenever deviceToEdit changes (or modal opens), prefill form if editing
     useEffect(() => {
@@ -35,6 +48,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
             setStatus(deviceToEdit.status);
             setPurchasePrice(deviceToEdit.purchase_price.toString());
             setSoldPrice(deviceToEdit.sold_price !== null && deviceToEdit.sold_price !== undefined ? deviceToEdit.sold_price.toString() : '');
+            setImage(null);
         } else {
             // Reset to defaults for "Add" mode
             setName('');
@@ -43,6 +57,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
             setStatus('acquired');
             setPurchasePrice('');
             setSoldPrice('');
+            setImage(null);
         }
     }, [deviceToEdit, isOpen]);
 
@@ -66,7 +81,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
                 await updateDevice(deviceToEdit.id, payload);
                 showToast(`Updated ${name} successfully`, 'success');
             } else {
-                await createDevice(payload);
+                await createDevice(payload, image);
                 showToast(`Created ${name} successfully`, 'success');
             }
             onSuccess();
@@ -152,6 +167,23 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
                                     <option value="sold">Sold</option>
                                 </select>
                             </div>
+
+                            {!deviceToEdit && (
+                                <div>
+                                    <label htmlFor="device-image" className="block text-sm font-medium text-gray-700">Device image (optional)</label>
+                                    <input
+                                        id="device-image"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={(event) => setImage(event.target.files?.[0] ?? null)}
+                                        className="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                    />
+                                    <p className="mt-1 text-xs text-gray-500">JPEG, PNG, or WebP. Maximum file size: 5 MB.</p>
+                                    {imagePreviewUrl && (
+                                        <img src={imagePreviewUrl} alt="Selected device preview" className="mt-3 h-24 w-24 rounded-md object-cover" />
+                                    )}
+                                </div>
+                            )}
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>

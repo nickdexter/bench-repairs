@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Device } from "../types/device"
 import { formatDatabaseString } from "../utils/formatDatabaseString"
 import { deviceStatusStyles } from "../utils/deviceStatusStyles"
-import reactLogo from '../assets/react.svg'
 import { deleteDevice } from "../services/api"
 import { useToast } from "../context/ToastContext"
 import DeleteConfirmationModal from './DeleteConfirmationModal'
@@ -83,7 +82,9 @@ export default function DevicesTable(props: DevicesTableProps) {
                                         <td className="whitespace-nowrap py-5 pl-4 pr-3 text-sm sm:pl-0">
                                             <div className="flex items-center">
                                                 <div className="h-11 w-11 flex-shrink-0">
-                                                    <img className="h-11 w-11" src={reactLogo} alt="" />
+                                                    {device.image_url
+                                                        ? <img className="h-11 w-11 rounded-md object-cover" src={device.image_url} alt={device.name} />
+                                                        : <div className="h-11 w-11 rounded-md bg-gray-100" aria-label="No device image" />}
                                                 </div>
                                                 <div className="ml-4">
                                                     <div className="font-medium text-gray-900">{device.name}</div>

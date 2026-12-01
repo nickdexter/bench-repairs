@@ -3,6 +3,10 @@ import { sendSuccess } from "../utils/response.js";
 import { type Request, type Response } from 'express';
 import { parseIdParam } from "../utils/validators.js";
 import { AppError } from "../errors/AppError.js";
+import { randomUUID } from 'node:crypto';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { deviceImageDirectory, getDeviceImageExtension } from '../utils/deviceImages.js';
 
 export const getDevices = async (req: Request, res: Response): Promise<void> => {
     const parts = await db.any('SELECT * FROM devices');
@@ -23,17 +27,44 @@ export const getDevice = async (req: Request<{ id: string }>, res: Response): Pr
 
 export const createDevice = async (req: Request, res: Response): Promise<void> => {
     const { name, category, serial_number, status, purchase_price, sold_price } = req.body;
+    const imageFile = req.file;
+    let imageUrl: string | null = null;
+    let imagePath: string | null = null;
+
+    if (imageFile) {
+        const extension = getDeviceImageExtension(imageFile.buffer);
+        if (!extension) {
+            throw new AppError('Uploaded file is not a valid JPEG, PNG, or WebP image', 415, 'INVALID_IMAGE');
+        }
+
+        const filename = `${randomUUID()}${extension}`;
+        imageUrl = `/uploads/device-images/${filename}`;
+        imagePath = path.join(deviceImageDirectory, filename);
+        await mkdir(deviceImageDirectory, { recursive: true });
+        await writeFile(imagePath, imageFile.buffer, { flag: 'wx' });
+    }
 
     const query = `
-      INSERT INTO devices (name, category, serial_number, status, purchase_price, sold_price)
-      VALUES ($1, $2, $3, $4, $5, $6)
+      INSERT INTO devices (name, category, serial_number, status, purchase_price, sold_price, image_url)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *;
     `;
-    const values = [name, category, serial_number, status, purchase_price, sold_price]
+    const values = [name, category, serial_number, status, purchase_price, sold_price, imageUrl]
 
-    const newDevice = await db.one(query, values);
+    try {
+        const newDevice = await db.one(query, values);
+        sendSuccess(res, newDevice, 201);
+    } catch (error) {
+        if (imagePath) {
+            try {
+                await unlink(imagePath);
+            } catch (cleanupError) {
+                console.error('Failed to remove device image after device creation failed:', cleanupError);
+            }
+        }
+        throw error;
+    }
 
-    sendSuccess(res, newDevice, 201);
 }
 
 export const updateDevice = async (req: Request<{ id: string }>, res: Response): Promise<void> => {

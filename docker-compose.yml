@@ -27,9 +27,13 @@ services:
     environment:
       - PORT=${PORT}
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - DEVICE_IMAGE_DIR=/app/uploads/device-images
+    volumes:
+      - device_images:/app/uploads/device-images
     depends_on:
       postgres:
         condition: service_healthy
 
 volumes:
   postgres_data:
+  device_images:

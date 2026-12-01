@@ -13,6 +13,7 @@ export const getRepairs = async (req: Request, res: Response): Promise<void> => 
                 'name', d.name,
                 'category', d.category,
                 'serial_number', d.serial_number,
+                'image_url', d.image_url,
                 'status', d.status
             ) AS device
         FROM repairs r
@@ -34,6 +35,7 @@ export const getRepair = async (req: Request<{ id: string }>, res: Response): Pr
                 'name', d.name,
                 'category', d.category,
                 'serial_number', d.serial_number,
+                'image_url', d.image_url,
                 'status', d.status
             ) AS device
         FROM repairs r

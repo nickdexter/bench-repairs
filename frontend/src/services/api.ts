@@ -31,11 +31,23 @@ export async function getDeviceById(id: number): Promise<Device> {
     return handleResponse<Device>(res);
 }
 
-export async function createDevice(data: Omit<Device, 'id' | 'created_at'>): Promise<Device> {
+export async function createDevice(
+    data: Omit<Device, 'id' | 'created_at' | 'image_url'>,
+    image?: File | null,
+): Promise<Device> {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+        if (value !== null) {
+            formData.append(key, String(value));
+        } else if (key === 'serial_number') {
+            formData.append(key, '');
+        }
+    });
+    if (image) formData.append('image', image);
+
     const res = await fetch(`${API_BASE}/devices`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: formData,
     });
     return handleResponse<Device>(res);
 }
