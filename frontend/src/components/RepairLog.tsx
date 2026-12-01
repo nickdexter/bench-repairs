@@ -133,48 +133,48 @@ export default function RepairLog() {
     return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
             <div className="mb-4 min-h-0 flex-1 overflow-hidden rounded-lg border border-gray-200 p-3">
-                <div className="h-full space-y-3 overflow-y-auto">
-                {isLoading && <p className="text-sm text-gray-500">Loading repair logs...</p>}
-                {!isLoading && logs.length === 0 && <p className="text-sm text-gray-500">No repair logs yet.</p>}
-                {logs.map((log) => (
-                    <article key={log.id} className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-                        {editingLogId === log.id ? (
-                            <div className="space-y-2">
-                                <textarea
-                                    value={editingContent}
-                                    onChange={(e) => setEditingContent(e.target.value)}
-                                    rows={3}
-                                    className="block w-full resize-none rounded-md border border-gray-300 p-2 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
-                                />
-                                <div className="flex justify-end gap-2">
-                                    <button type="button" onClick={cancelEditing} disabled={isSubmitting} className="text-sm text-gray-600 hover:text-gray-900">
-                                        Cancel
-                                    </button>
-                                    <button type="button" onClick={() => handleUpdate(log.id)} disabled={isSubmitting} className="rounded-md bg-indigo-600 px-2 py-1 text-sm font-semibold text-white disabled:opacity-50">
-                                        {isSubmitting ? 'Saving...' : 'Save'}
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            <>
-                                <p className="whitespace-pre-wrap text-sm text-gray-900">{log.content}</p>
-                                <div className="mt-2 flex items-center justify-between">
-                                    <time dateTime={log.created_at} className="text-xs text-gray-500">
-                                        {new Date(log.created_at).toLocaleString()}
-                                    </time>
-                                    <div className="flex gap-2">
-                                        <button type="button" onClick={() => startEditing(log)} className="text-gray-500 hover:text-indigo-600" aria-label="Edit repair log">
-                                            <PencilIcon className="h-4 w-4" aria-hidden="true" />
+                <div className="h-full space-y-3 overflow-y-auto flex flex-col-reverse">
+                    {isLoading && <p className="text-sm text-gray-500">Loading repair logs...</p>}
+                    {!isLoading && logs.length === 0 && <p className="text-sm text-gray-500">No repair logs yet.</p>}
+                    {logs.map((log) => (
+                        <article key={log.id} className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+                            {editingLogId === log.id ? (
+                                <div className="space-y-2">
+                                    <textarea
+                                        value={editingContent}
+                                        onChange={(e) => setEditingContent(e.target.value)}
+                                        rows={3}
+                                        className="block w-full resize-none rounded-md border border-gray-300 p-2 text-sm text-gray-900 focus:border-indigo-500 focus:ring-indigo-500"
+                                    />
+                                    <div className="flex justify-end gap-2">
+                                        <button type="button" onClick={cancelEditing} disabled={isSubmitting} className="text-sm text-gray-600 hover:text-gray-900">
+                                            Cancel
                                         </button>
-                                        <button type="button" onClick={() => requestDelete(log.id)} disabled={isDeleting} className="text-gray-500 hover:text-red-600 disabled:opacity-50" aria-label="Delete repair log">
-                                            <TrashIcon className="h-4 w-4" aria-hidden="true" />
+                                        <button type="button" onClick={() => handleUpdate(log.id)} disabled={isSubmitting} className="rounded-md bg-indigo-600 px-2 py-1 text-sm font-semibold text-white disabled:opacity-50">
+                                            {isSubmitting ? 'Saving...' : 'Save'}
                                         </button>
                                     </div>
                                 </div>
-                            </>
-                        )}
-                    </article>
-                ))}
+                            ) : (
+                                <>
+                                    <p className="whitespace-pre-wrap text-sm text-gray-900">{log.content}</p>
+                                    <div className="mt-2 flex items-center justify-between">
+                                        <time dateTime={log.created_at} className="text-xs text-gray-500">
+                                            {new Date(log.created_at).toLocaleString()}
+                                        </time>
+                                        <div className="flex gap-2">
+                                            <button type="button" onClick={() => startEditing(log)} className="text-gray-500 hover:text-indigo-600" aria-label="Edit repair log">
+                                                <PencilIcon className="h-4 w-4" aria-hidden="true" />
+                                            </button>
+                                            <button type="button" onClick={() => requestDelete(log.id)} disabled={isDeleting} className="text-gray-500 hover:text-red-600 disabled:opacity-50" aria-label="Delete repair log">
+                                                <TrashIcon className="h-4 w-4" aria-hidden="true" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </article>
+                    ))}
                 </div>
             </div>
             <form onSubmit={handleSubmit} className="relative flex shrink-0 flex-col justify-end">
