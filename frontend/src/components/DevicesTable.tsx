@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { Device, DeviceStatus } from "../types/device"
+import type { Device } from "../types/device"
 import { formatDatabaseString } from "../utils/formatDatabaseString"
+import { deviceStatusStyles } from "../utils/deviceStatusStyles"
 import reactLogo from '../assets/react.svg'
 import { deleteDevice } from "../services/api"
 import { useToast } from "../context/ToastContext"
@@ -11,15 +12,6 @@ interface DevicesTableProps {
     devices: Device[]
     onAddClick: () => void
     onDeleted: (id: number | string) => void
-}
-
-const statusStyles: Record<DeviceStatus, string> = {
-    acquired: 'bg-slate-50 text-slate-700 ring-slate-600/20',
-    broken: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-    in_repair: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-    refurbished: 'bg-purple-50 text-purple-700 ring-purple-600/20',
-    listed: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-    sold: 'bg-green-50 text-green-700 ring-green-600/20',
 }
 
 export default function DevicesTable(props: DevicesTableProps) {
@@ -109,10 +101,10 @@ export default function DevicesTable(props: DevicesTableProps) {
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-5 text-sm text-gray-500">
                                             <span
-                                                className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${statusStyles[device.status] || 'bg-gray-50 text-gray-600 ring-gray-500/10'
+                                                className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ${deviceStatusStyles[device.status]
                                                     }`}
                                             >
-                                                {formatDatabaseString(device.status.toUpperCase())}
+                                                {formatDatabaseString(device.status)}
                                             </span>
                                         </td>
                                         <td className="whitespace-nowrap px-3 py-5 text-sm text-gray-500">${device.purchase_price}</td>

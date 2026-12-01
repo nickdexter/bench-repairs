@@ -4,6 +4,7 @@ import { getRepairById, updateRepair } from '../services/api';
 import type { Repair, RepairStatus } from '../types/repair';
 import { useToast } from '../context/ToastContext';
 import { formatDatabaseString } from '../utils/formatDatabaseString';
+import { deviceStatusStyles } from '../utils/deviceStatusStyles';
 import RepairIssues from '../components/RepairIssues';
 import RepairParts from '../components/RepairParts';
 import RepairLog from '../components/RepairLog';
@@ -20,20 +21,18 @@ export default function RepairDetail() {
 
     const numericId = repairId ? parseInt(repairId, 10) : NaN;
 
-    if (isNaN(numericId)) {
-        return <p className="p-6 text-sm text-red-500">Invalid Repair ID</p>;
-    }
-
     useEffect(() => {
-        if (repairId) {
-            getRepairById(numericId)
-                .then((data) => {
-                    setRepair(data);
-                    setStatus(data.status);
-                })
-                .catch((err) => console.error(err))
-                .finally(() => setLoading(false));
+        if (!repairId || Number.isNaN(numericId)) {
+            return;
         }
+
+        getRepairById(numericId)
+            .then((data) => {
+                setRepair(data);
+                setStatus(data.status);
+            })
+            .catch((err) => console.error(err))
+            .finally(() => setLoading(false));
     }, [repairId, numericId]);
 
     const handleStatusChange = async (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -60,6 +59,7 @@ export default function RepairDetail() {
         }
     };
 
+    if (Number.isNaN(numericId)) return <p className="p-6 text-sm text-red-500">Invalid Repair ID</p>;
     if (loading) return <p className="p-6 text-sm text-gray-500">Loading repair details...</p>;
     if (!repair) return <p className="p-6 text-sm text-red-500">404 Repair not found.</p>;
 
@@ -86,7 +86,7 @@ export default function RepairDetail() {
                                 <p className="text-xs font-medium uppercase tracking-[0.2em] text-gray-500">Device</p>
                                 <h2 className="mt-1 text-lg font-semibold text-gray-900">{repair.device.name}</h2>
                             </div>
-                            <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20">
+                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${deviceStatusStyles[repair.device.status]}`}>
                                 {formatDatabaseString(repair.device.status)}
                             </span>
                         </div>
