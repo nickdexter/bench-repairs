@@ -28,8 +28,10 @@ services:
       - PORT=${PORT}
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       - DEVICE_IMAGE_DIR=/app/uploads/device-images
+      - REPAIR_LOG_IMAGE_DIR=/app/uploads/repair-log-images
     volumes:
       - device_images:/app/uploads/device-images
+      - repair_log_images:/app/uploads/repair-log-images
     depends_on:
       postgres:
         condition: service_healthy
@@ -37,3 +39,4 @@ services:
 volumes:
   postgres_data:
   device_images:
+  repair_log_images:

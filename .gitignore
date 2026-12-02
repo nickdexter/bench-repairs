@@ -43,6 +43,7 @@ jspm_packages/
 
 # Uploaded device images
 /backend/uploads/device-images/
+/backend/uploads/repair-log-images/
 
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/

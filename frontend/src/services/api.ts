@@ -120,11 +120,18 @@ export async function getRepairLog(repairId: number, id: number): Promise<Repair
     return handleResponse<RepairLog>(res);
 }
 
-export async function createRepairLog(repairId: number, data: Omit<RepairLog, 'id' | 'repair_id' | 'created_at'>): Promise<RepairLog> {
+export async function createRepairLog(
+    repairId: number,
+    data: { content: string | null },
+    images: File[],
+): Promise<RepairLog> {
+    const formData = new FormData();
+    if (data.content !== null) formData.append('content', data.content);
+    images.forEach((image) => formData.append('images', image));
+
     const res = await fetch(`${API_BASE}/repairs/${repairId}/logs`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: formData,
     });
     return handleResponse<RepairLog>(res);
 }

@@ -25,6 +25,7 @@ export default function RepairLog() {
     const { showToast } = useToast();
     const [logs, setLogs] = useState<RepairLogEntry[]>([]);
     const [content, setContent] = useState('');
+    const [images, setImages] = useState<File[]>([]);
     const [editingLogId, setEditingLogId] = useState<number | null>(null);
     const [editingContent, setEditingContent] = useState('');
     const [isLoading, setIsLoading] = useState(true);
@@ -58,18 +59,19 @@ export default function RepairLog() {
             return;
         }
 
-        if (!trimmedContent) {
-            showToast('Log content is required.', 'error');
+        if (!trimmedContent && images.length === 0) {
+            showToast('Add a message or at least one image to the log entry.', 'error');
             return;
         }
 
         setIsSubmitting(true);
         try {
             const newLog = await createRepairLog(parsedRepairId, {
-                content: trimmedContent,
-            });
+                content: trimmedContent || null,
+            }, images);
             setLogs((currentLogs) => [newLog, ...currentLogs]);
             setContent('');
+            setImages([]);
             showToast('Repair log posted successfully', 'success');
         } catch (error: unknown) {
             showToast(error instanceof Error ? error.message : 'Failed to post repair log', 'error');
@@ -80,7 +82,7 @@ export default function RepairLog() {
 
     function startEditing(log: RepairLogEntry) {
         setEditingLogId(log.id);
-        setEditingContent(log.content);
+        setEditingContent(log.content ?? '');
     }
 
     function cancelEditing() {
@@ -90,14 +92,9 @@ export default function RepairLog() {
 
     async function handleUpdate(logId: number) {
         const trimmedContent = editingContent.trim();
-        if (!trimmedContent) {
-            showToast('Log content is required.', 'error');
-            return;
-        }
-
         setIsSubmitting(true);
         try {
-            const updatedLog = await updateRepairLog(parsedRepairId, logId, { content: trimmedContent });
+            const updatedLog = await updateRepairLog(parsedRepairId, logId, { content: trimmedContent || null });
             setLogs((currentLogs) => currentLogs.map((log) => log.id === logId ? updatedLog : log));
             cancelEditing();
             showToast('Repair log updated successfully', 'success');
@@ -106,6 +103,26 @@ export default function RepairLog() {
         } finally {
             setIsSubmitting(false);
         }
+    }
+
+    function handleImageSelection(event: React.ChangeEvent<HTMLInputElement>) {
+        const selectedImages = Array.from(event.target.files ?? []);
+        event.target.value = '';
+
+        if (selectedImages.some((image) => !['image/jpeg', 'image/png', 'image/webp'].includes(image.type))) {
+            showToast('Images must be JPEG, PNG, or WebP files.', 'error');
+            return;
+        }
+        if (selectedImages.some((image) => image.size > 5 * 1024 * 1024)) {
+            showToast('Each image must be 5 MB or smaller.', 'error');
+            return;
+        }
+        if (images.length + selectedImages.length > 10) {
+            showToast('A log entry can contain at most 10 images.', 'error');
+            return;
+        }
+
+        setImages((currentImages) => [...currentImages, ...selectedImages]);
     }
 
     function requestDelete(logId: number) {
@@ -157,7 +174,20 @@ export default function RepairLog() {
                                 </div>
                             ) : (
                                 <>
-                                    <p className="whitespace-pre-wrap text-sm text-gray-900">{log.content}</p>
+                                    {log.content && <p className="whitespace-pre-wrap text-sm text-gray-900">{log.content}</p>}
+                                    {log.images.length > 0 && (
+                                        <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${log.content ? 'mt-3' : ''}`}>
+                                            {log.images.map((image) => (
+                                                <a key={image.id} href={image.image_url} target="_blank" rel="noreferrer">
+                                                    <img
+                                                        src={image.image_url}
+                                                        alt="Repair log attachment"
+                                                        className="h-28 w-full rounded-md border border-gray-200 object-cover"
+                                                    />
+                                                </a>
+                                            ))}
+                                        </div>
+                                    )}
                                     <div className="mt-2 flex items-center justify-between">
                                         <time dateTime={log.created_at} className="text-xs text-gray-500">
                                             {new Date(log.created_at).toLocaleString()}
@@ -191,6 +221,23 @@ export default function RepairLog() {
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                     />
+                    {images.length > 0 && (
+                        <ul className="space-y-1 px-3 pb-2 text-xs text-gray-600">
+                            {images.map((image, index) => (
+                                <li key={`${image.name}-${image.lastModified}-${index}`} className="flex items-center justify-between gap-2">
+                                    <span className="truncate">{image.name}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setImages((currentImages) => currentImages.filter((_, imageIndex) => imageIndex !== index))}
+                                        className="shrink-0 text-rose-600 hover:text-rose-800"
+                                        aria-label={`Remove ${image.name}`}
+                                    >
+                                        Remove
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
 
                     {/* Spacer element to match the height of the toolbar */}
                     <div aria-hidden="true">
@@ -206,13 +253,18 @@ export default function RepairLog() {
                 <div className="absolute inset-x-px bottom-0">
                     <div className="flex items-center justify-between space-x-3 border-t border-gray-200 px-2 py-2 sm:px-3">
                         <div className="flex">
-                            <button
-                                type="button"
-                                className="group -my-2 -ml-2 inline-flex items-center rounded-full px-3 py-2 text-left text-gray-400"
-                            >
+                            <label htmlFor="repair-log-images" className="group -my-2 -ml-2 inline-flex cursor-pointer items-center rounded-full px-3 py-2 text-left text-gray-400">
                                 <PaperClipIcon className="-ml-1 mr-2 h-5 w-5 group-hover:text-gray-500" aria-hidden="true" />
-                                <span className="text-sm italic text-gray-500 group-hover:text-gray-600">Attach a file</span>
-                            </button>
+                                <span className="text-sm italic text-gray-500 group-hover:text-gray-600">Attach images</span>
+                            </label>
+                            <input
+                                id="repair-log-images"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                onChange={handleImageSelection}
+                                className="sr-only"
+                            />
                         </div>
                         <div className="flex-shrink-0">
                             <button

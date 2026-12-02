@@ -63,8 +63,16 @@ const createTables = async () => {
     CREATE TABLE IF NOT EXISTS repair_logs (
         id SERIAL PRIMARY KEY,
         repair_id INTEGER REFERENCES repairs(id) ON DELETE CASCADE,
-        content TEXT NOT NULL,
+        content TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    ALTER TABLE repair_logs ALTER COLUMN content DROP NOT NULL;
+
+    CREATE TABLE IF NOT EXISTS repair_log_images (
+        id SERIAL PRIMARY KEY,
+        repair_log_id INTEGER NOT NULL REFERENCES repair_logs(id) ON DELETE CASCADE,
+        image_url TEXT NOT NULL
     );
   `;
 
