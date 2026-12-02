@@ -52,7 +52,31 @@ export async function createDevice(
     return handleResponse<Device>(res);
 }
 
-export async function updateDevice(id: number, data: Partial<Device>): Promise<Device> {
+export async function updateDevice(
+    id: number,
+    data: Partial<Device>,
+    image?: File | null,
+    removeImage = false,
+): Promise<Device> {
+    if (image || removeImage) {
+        const formData = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+            if (value !== null && value !== undefined) {
+                formData.append(key, String(value));
+            } else if (key === 'serial_number') {
+                formData.append(key, '');
+            }
+        });
+        if (image) formData.append('image', image);
+        if (removeImage) formData.append('remove_image', 'true');
+
+        const res = await fetch(`${API_BASE}/devices/${id}`, {
+            method: 'PATCH',
+            body: formData,
+        });
+        return handleResponse<Device>(res);
+    }
+
     const res = await fetch(`${API_BASE}/devices/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },

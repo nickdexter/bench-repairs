@@ -9,7 +9,7 @@ const router = Router();
 router.get('/', getDevices);
 router.get('/:id', getDevice);
 router.post('/', uploadDeviceImage.single('image'), validate(createDeviceSchema), createDevice);
-router.patch('/:id', validate(updateDeviceSchema), updateDevice);
+router.patch('/:id', uploadDeviceImage.single('image'), validate(updateDeviceSchema), updateDevice);
 router.delete('/:id', deleteDevice);
 
 export default router;

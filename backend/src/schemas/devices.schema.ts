@@ -29,6 +29,10 @@ export const updateDeviceSchema = z.object({
     status: z.enum(['acquired', 'broken', 'in_repair', 'refurbished', 'listed', 'sold']).optional(),
     purchase_price: z.coerce.number().min(0, 'Price cannot be negative').optional(),
     sold_price: z.coerce.number().min(0).nullable().optional(),
+    remove_image: z.preprocess(
+        (value) => value === 'true' ? true : value === 'false' ? false : value,
+        z.boolean().optional(),
+    ),
 });
 
 export type CreateDeviceInput = z.infer<typeof createDeviceSchema>;

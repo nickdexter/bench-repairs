@@ -27,6 +27,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
     const [soldPrice, setSoldPrice] = useState('');
     const [image, setImage] = useState<File | null>(null);
     const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+    const [removeExistingImage, setRemoveExistingImage] = useState(false);
 
     useEffect(() => {
         if (!image) {
@@ -49,6 +50,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
             setPurchasePrice(deviceToEdit.purchase_price.toString());
             setSoldPrice(deviceToEdit.sold_price !== null && deviceToEdit.sold_price !== undefined ? deviceToEdit.sold_price.toString() : '');
             setImage(null);
+            setRemoveExistingImage(false);
         } else {
             // Reset to defaults for "Add" mode
             setName('');
@@ -58,6 +60,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
             setPurchasePrice('');
             setSoldPrice('');
             setImage(null);
+            setRemoveExistingImage(false);
         }
     }, [deviceToEdit, isOpen]);
 
@@ -78,7 +81,7 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
 
         try {
             if (deviceToEdit) {
-                await updateDevice(deviceToEdit.id, payload);
+                await updateDevice(deviceToEdit.id, payload, image, removeExistingImage);
                 showToast(`Updated ${name} successfully`, 'success');
             } else {
                 await createDevice(payload, image);
@@ -168,22 +171,57 @@ export default function DeviceModal({ isOpen, onClose, onSuccess, deviceToEdit }
                                 </select>
                             </div>
 
-                            {!deviceToEdit && (
-                                <div>
-                                    <label htmlFor="device-image" className="block text-sm font-medium text-gray-700">Device image (optional)</label>
-                                    <input
-                                        id="device-image"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        onChange={(event) => setImage(event.target.files?.[0] ?? null)}
-                                        className="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
-                                    />
-                                    <p className="mt-1 text-xs text-gray-500">JPEG, PNG, or WebP. Maximum file size: 5 MB.</p>
-                                    {imagePreviewUrl && (
-                                        <img src={imagePreviewUrl} alt="Selected device preview" className="mt-3 h-24 w-24 rounded-md object-cover" />
-                                    )}
-                                </div>
-                            )}
+                            <div>
+                                <label htmlFor="device-image" className="block text-sm font-medium text-gray-700">Device image (optional)</label>
+                                <input
+                                    id="device-image"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={(event) => {
+                                        setImage(event.target.files?.[0] ?? null);
+                                        setRemoveExistingImage(false);
+                                    }}
+                                    className="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                />
+                                <p className="mt-1 text-xs text-gray-500">JPEG, PNG, or WebP. Maximum file size: 5 MB. Choosing an image replaces the current one.</p>
+                                {imagePreviewUrl ? (
+                                    <div className="mt-3 flex items-center gap-3">
+                                        <img src={imagePreviewUrl} alt="Selected device preview" className="h-24 w-24 rounded-md object-cover" />
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setImage(null);
+                                                setRemoveExistingImage(Boolean(deviceToEdit?.image_url));
+                                            }}
+                                            className="text-sm font-medium text-rose-600 hover:text-rose-800"
+                                        >
+                                            Remove image
+                                        </button>
+                                    </div>
+                                ) : deviceToEdit?.image_url && !removeExistingImage ? (
+                                    <div className="mt-3 flex items-center gap-3">
+                                        <img src={deviceToEdit.image_url} alt={deviceToEdit.name} className="h-24 w-24 rounded-md object-cover" />
+                                        <button
+                                            type="button"
+                                            onClick={() => setRemoveExistingImage(true)}
+                                            className="text-sm font-medium text-rose-600 hover:text-rose-800"
+                                        >
+                                            Remove image
+                                        </button>
+                                    </div>
+                                ) : removeExistingImage ? (
+                                    <div className="mt-3 flex items-center gap-3">
+                                        <p className="text-sm text-gray-500">Image will be removed when saved.</p>
+                                        <button
+                                            type="button"
+                                            onClick={() => setRemoveExistingImage(false)}
+                                            className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                                        >
+                                            Undo
+                                        </button>
+                                    </div>
+                                ) : null}
+                            </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
